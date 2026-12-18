@@ -1,0 +1,20 @@
+{
+  "name": "Changas - Servicios Locales Seguros",
+  "short_name": "Changas",
+  "description": "Conectá con trabajadores locales verificados. Pago protegido, 5% de comisión para ambos, modos Contratar y Trabajar.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e0f2fe",
+  "theme_color": "#0f172a",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

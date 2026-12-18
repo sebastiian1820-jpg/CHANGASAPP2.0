@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Changas" />
+  <title>Changas — Servicios Locales Seguros</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-strong: rgba(255, 255, 255, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.9);
+      --ink: #0f172a;
+      --muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(167, 243, 208, 0.76), transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(186, 230, 253, 0.88), transparent 48%),
+        radial-gradient(circle at 50% 88%, rgba(199, 210, 254, 0.65), transparent 55%),
+        linear-gradient(160deg, #e0f2fe 0%, #f0fdfa 52%, #e0e7ff 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.16);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 500px) {
+      body { padding: 20px 0; }
+      .app-shell {
+        min-height: calc(100vh - 40px);
+        max-height: 900px;
+        border-radius: 38px;
+        border: 1.5px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 0 28px 70px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        overflow: hidden;
+      }
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 16px 112px 16px;
+      scrollbar-width: none;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.18);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(22, 163, 74, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .btn-whatsapp:active { transform: scale(0.98); }
+
+    .badge-diamond {
+      background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+      color: #3730a3;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+    .badge-gold {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #92400e;
+      border: 1px solid rgba(217, 119, 6, 0.28);
+    }
+    .badge-silver {
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      color: #334155;
+      border: 1px solid rgba(100, 116, 139, 0.25);
+    }
+
+    .tabbar-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 398px;
+      z-index: 40;
+    }
+
+    .mini-map {
+      background:
+        linear-gradient(90deg, rgba(148,163,184,0.22) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(0deg, rgba(148,163,184,0.22) 1px, transparent 1px) 0 0 / 28px 28px,
+        radial-gradient(circle at 28% 35%, rgba(167,243,208,0.6), transparent 55%),
+        linear-gradient(135deg, #eef6ff 0%, #e6f7f2 100%);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-up { animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast flotante -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[120] glass-strong px-4 py-2.5 rounded-full text-xs font-bold text-slate-900 shadow-xl whitespace-nowrap max-w-[90vw] truncate"></div>
+
+    <!-- Header global (visible dentro de un modo) -->
+    <header id="appHeader" class="hidden sticky top-0 z-30 px-4 pt-4 pb-2.5 flex items-center justify-between bg-white/30 backdrop-blur-md border-b border-white/50">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl glass-strong flex items-center justify-center text-lg shadow-sm shrink-0">🛠️</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-base tracking-tight text-slate-900">Changas</span>
+            <button onclick="openModeSelect()" id="headerModeBadge" class="px-2 py-0.5 rounded-full bg-slate-900/10 text-[10px] font-bold text-slate-800 whitespace-nowrap">
+              Modo Contratar ⇄
+            </button>
+          </div>
+          <div id="headerCity" class="text-[11px] font-medium text-slate-600 truncate">📍 Jesús María, Córdoba</div>
+        </div>
+      </div>
+      <button onclick="openView('profile')" class="shrink-0">
+        <img id="headerAvatar" src="https://placehold.co/80x80/0f172a/ffffff?text=MB" alt="Perfil" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm" />
+      </button>
+    </header>
+
+    <main id="mainScroll" class="scroll-area">
+      <!-- ==================== 1. PANTALLA DE LOGIN / CREAR CUENTA ==================== -->
+      <section id="view-login" class="min-h-screen flex flex-col justify-center py-8 px-1 fade-in">
+        <div class="text-center mb-5">
+          <div class="w-16 h-16 rounded-3xl glass-strong mx-auto flex items-center justify-center text-3xl shadow-md mb-3">
+            🛠️
+          </div>
+          <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Changas</h1>
+          <p class="text-xs font-medium text-slate-600 mt-1">Servicios locales con pago protegido y 5% ambos lados</p>
+        </div>
+
+        <div class="glass-strong rounded-[32px] p-5 space-y-4">
+          <div class="bg-slate-200/70 p-1 rounded-full grid grid-cols-2 gap-1">
+            <button type="button" id="authTabLogin" onclick="setAuthTab('login')" class="py-2 rounded-full text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+              Iniciar sesión
+            </button>
+            <button type="button" id="authTabSignup" onclick="setAuthTab('signup')" class="py-2 rounded-full text-xs font-semibold text-slate-600 transition">
+              Crear cuenta
+            </button>
+          </div>
+
+          <div id="authPanelLogin" class="space-y-3.5">
+            <div class="flex items-center justify-center gap-2 text-[11px]">
+              <button type="button" id="loginMethodEmailBtn" onclick="setLoginMethod('email')" class="px-3 py-1 rounded-full font-bold bg-slate-900 text-white transition">
+                Email y contraseña
+              </button>
+              <button type="button" id="loginMethodPhoneBtn" onclick="setLoginMethod('phone')" class="px-3 py-1 rounded-full font-semibold glass text-slate-700 transition">
+                📱 Celular (+54 9)
+              </button>
+            </div>
+
+            <form id="loginEmailForm" onsubmit="handleLogin(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Correo electrónico</label>
+                <input id="loginEmail" type="email" required value="mateo.benitez@changas.com.ar" placeholder="tu@email.com" class="w-full rounded-2xl bg-white/85 border border-white px-4 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-sky-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Contraseña</label>
+                <input id="loginPassword" type="password" required value="123456" placeholder="••••••••" class="w-full rounded-2xl bg-white/85 border border-white px-4 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-sky-300" />
+              </div>
+              <button type="submit" class="w-full btn-primary py-3 rounded-2xl text-sm font-bold">
+                Ingresar
+              </button>
+            </form>
+
+            <div id="loginPhoneForm" class="hidden space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Número de celular</label>
+                <div class="flex items-center gap-2">
+                  <span class="shrink-0 glass-pill px-3 py-2.5 rounded-2xl text-xs font-bold text-slate-700">+54 9</span>
+                  <input id="loginPhone" type="tel" inputmode="numeric" placeholder="3525 123456" class="flex-1 rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-sky-300" />
+                </div>
+              </div>
+
+              <div id="loginOtpWrap" class="hidden space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-semibold text-slate-600">Código SMS (4 dígitos)</label>
+                  <span class="text-[10px] font-bold text-teal-700 bg-teal-100 px-2 py-0.5 rounded-full">Código demo: 1234</span>
+                </div>
+                <input id="loginOtpInput" type="text" maxlength="4" inputmode="numeric" placeholder="1234" class="w-full text-center tracking-[0.4em] rounded-2xl bg-white/90 border border-white px-4 py-2.5 text-lg font-extrabold outline-none focus:ring-2 focus:ring-teal-300" />
+              </div>
+
+              <button type="button" id="loginPhoneSendBtn" onclick="sendOtpCode('login')" class="w-full btn-primary py-3 rounded-2xl text-sm font-bold">
+                Enviar código SMS
+              </button>
+              <button type="button" id="loginPhoneVerifyBtn" onclick="verifyOtpAndAuth('login')" class="hidden w-full btn-primary py-3 rounded-2xl text-sm font-bold">
+                Verificar e ingresar
+              </button>
+            </div>
+          </div>
+
+          <div id="authPanelSignup" class="hidden space-y-3">
+            <form id="signupForm" onsubmit="handleSignup(event)" class="space-y-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo</label>
+                <input id="suName" type="text" required placeholder="Ej: Ana García" class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-sky-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Correo electrónico (opcional)</label>
+                <input id="suEmail" type="email" placeholder="ana@email.com" class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-sky-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Número de celular</label>
+                <div class="flex items-center gap-2">
+                  <span class="shrink-0 glass-pill px-3 py-2.5 rounded-2xl text-xs font-bold text-slate-700">+54 9</span>
+                  <input id="suPhone" type="tel" required inputmode="numeric" placeholder="3525 654321" class="flex-1 rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-sky-300" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Contraseña</label>
+                <input id="suPassword" type="password" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-sky-300" />
+              </div>
+
+              <div id="signupOtpWrap" class="hidden space-y-1.5 pt-1">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-semibold text-slate-600">Código SMS (4 dígitos)</label>
+                  <span class="text-[10px] font-bold text-teal-700 bg-teal-100 px-2 py-0.5 rounded-full">Código demo: 1234</span>
+                </div>
+                <input id="signupOtpInput" type="text" maxlength="4" inputmode="numeric" placeholder="1234" class="w-full text-center tracking-[0.4em] rounded-2xl bg-white/90 border border-white px-4 py-2 text-base font-extrabold outline-none focus:ring-2 focus:ring-teal-300" />
+              </div>
+
+              <button type="submit" class="w-full btn-primary py-3 rounded-2xl text-sm font-bold">
+                Crear cuenta
+              </button>
+              <button type="button" onclick="sendOtpCode('signup')" class="w-full glass py-2.5 rounded-2xl text-xs font-bold text-slate-800 hover:bg-white/80 transition">
+                📱 Registrarse verificando celular (SMS)
+              </button>
+            </form>
+          </div>
+
+          <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-400">
+            <span class="h-px bg-slate-300/70 flex-1"></span>
+            <span>o continuá con</span>
+            <span class="h-px bg-slate-300/70 flex-1"></span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="openSocialAuthModal('Google')" class="glass py-2.5 px-3 rounded-2xl text-xs font-bold text-slate-800 flex items-center justify-center gap-2 hover:bg-white/90 active:scale-[0.98] transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+              <span>Google</span>
+            </button>
+            <button type="button" onclick="openSocialAuthModal('Facebook')" class="glass py-2.5 px-3 rounded-2xl text-xs font-bold text-slate-800 flex items-center justify-center gap-2 hover:bg-white/90 active:scale-[0.98] transition">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#1877F2" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.269h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
+              </svg>
+              <span>Facebook</span>
+            </button>
+          </div>
+
+          <button type="button" onclick="demoLogin()" class="w-full glass py-2.5 rounded-2xl text-xs font-bold text-slate-700 hover:bg-white/80 transition">
+            ✨ Ingresar rápido con cuenta demo
+          </button>
+
+          <p class="text-center text-[11px] text-slate-500">
+            <span id="authSwitchText">¿No tenés cuenta?</span>
+            <button type="button" id="authSwitchBtn" onclick="toggleAuthTab()" class="font-bold text-sky-700 underline ml-1">Crear cuenta</button>
+          </p>
+        </div>
+
+        <p class="text-center text-[11px] text-slate-500 mt-4">
+          Las cuentas y cambios de perfil se guardan localmente en tu navegador.
+        </p>
+      </section>
+
+      <!-- ==================== 2. SELECTOR DE MODOS ==================== -->
+      <section id="view-mode-select" class="hidden min-h-screen flex flex-col justify-center py-10 px-1 fade-in space-y-5">
+        <div class="text-center space-y-1">
+          <div class="inline-flex items-center gap-1.5 glass-pill px-3 py-1 rounded-full text-xs font-semibold text-slate-700 mb-2">
+            👋 ¡Hola, <span id="modeSelectName">Mateo</span>!
+          </div>
+          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">¿Qué querés hacer hoy?</h2>
+          <p class="text-xs text-slate-600 px-4">Cada modo está separado para que veas solo lo que necesitás. Podés cambiarlo cuando quieras desde tu perfil.</p>
+        </div>
+
+        <div class="space-y-3.5">
+          <button onclick="selectAppMode('contratar')" class="w-full glass-strong rounded-[30px] p-5 text-left active:scale-[0.98] transition hover:border-sky-300">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl shrink-0">🏠</div>
+              <span class="px-2.5 py-1 rounded-full bg-sky-100/90 text-sky-800 text-[10px] font-bold">Modo 1</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-3">Contratar</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Buscá profesionales, publicá tareas manuales y contratá <strong>servicios premium</strong>. No vas a ver anuncios de otros clientes.
+            </p>
+            <div class="mt-3 text-xs font-bold text-sky-700 flex items-center gap-1">
+              Entrar a Modo Contratar →
+            </div>
+          </button>
+
+          <button onclick="selectAppMode('trabajar')" class="w-full glass-strong rounded-[30px] p-5 text-left active:scale-[0.98] transition hover:border-teal-300">
+            <div class="flex items-start justify-between gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">🧰</div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100/90 text-emerald-800 text-[10px] font-bold">Modo 2</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-3">Trabajar</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Encontrá anuncios de changas cerca tuyo, enviá contraofertas y activá el <strong>Modo Premium</strong> para publicar tus servicios.
+            </p>
+            <div class="mt-3 text-xs font-bold text-emerald-700 flex items-center gap-1">
+              Entrar a Modo Trabajar →
+            </div>
+          </button>
+        </div>
+
+        <button onclick="logout()" class="text-center text-xs font-semibold text-slate-500 py-2">
+          Cerrar sesión
+        </button>
+      </section>
+
+      <!-- ==================== MODO 1: INICIO CONTRATAR (MIS TAREAS) ==================== -->
+      <section id="view-hire-home" class="hidden fade-in space-y-4">
+        <button onclick="openView('new-task')" class="w-full glass-strong rounded-3xl p-4 flex items-center justify-between active:scale-[0.99] transition text-left">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl font-bold shadow-sm">+</div>
+            <div>
+              <div class="font-extrabold text-[15px] text-slate-900">Agregar tarea manual</div>
+              <div class="text-xs text-slate-500">Publicá un pedido con fotos y pago protegido</div>
+            </div>
+          </div>
+          <span class="text-slate-400 text-lg font-bold">›</span>
+        </button>
+
+        <button onclick="openView('services-premium')" class="w-full glass rounded-3xl p-4 flex items-center justify-between text-left active:scale-[0.99] transition border border-indigo-200/80">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl badge-diamond flex items-center justify-center text-lg">💎</div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-sm text-slate-900">Servicios ofrecidos</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Premium</span>
+              </div>
+              <div class="text-[11px] text-slate-600">Profesionales Diamante, Oro y Plata cerca tuyo</div>
+            </div>
+          </div>
+          <span class="text-indigo-600 text-sm font-bold">Ver ›</span>
+        </button>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-extrabold text-slate-900">Mis tareas publicadas</h2>
+            <span class="text-[11px] font-semibold text-slate-500" id="myTasksCount">2 activas</span>
+          </div>
+          <div id="myTasksList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MODO 1: SERVICIOS OFRECIDOS (PREMIUM RANKING) ==================== -->
+      <section id="view-services-premium" class="hidden fade-in space-y-3.5">
+        <div class="glass rounded-3xl p-4 space-y-1.5 border border-indigo-200/70">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full badge-diamond text-[10px] font-bold">★ Directorio Premium</span>
+            <span class="text-[11px] font-semibold text-slate-500">5% comisión ambos</span>
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-900">Servicios ofrecidos</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Profesionales verificados con plan activo. Ordenados estrictamente por nivel: <strong>💎 Diamante</strong>, luego <strong>🥇 Oro</strong> (sin importar valoración) y <strong>🥈 Plata</strong> (según mejor calificación).
+          </p>
+        </div>
+
+        <div id="serviceCategoryChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="premiumServicesList" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== MODO 2: ANUNCIOS DE TRABAJOS (SOLO TRABAJAR) ==================== -->
+      <section id="view-work-jobs" class="hidden fade-in space-y-3.5">
+        <div class="flex items-center justify-between px-1">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 leading-tight">Anuncios de trabajos</h2>
+            <p class="text-[11px] text-slate-600">Solo podés postularte o contraofertar en este modo</p>
+          </div>
+          <button onclick="openView('worker-premium')" class="badge-diamond px-3 py-1.5 rounded-full text-[11px] font-bold active:scale-95 transition whitespace-nowrap">
+            💎 Ser Premium
+          </button>
+        </div>
+
+        <div id="jobCategoryChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="openJobsList" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== MODO 2: PLANES PREMIUM PARA TRABAJADORES (WHATSAPP) ==================== -->
+      <section id="view-worker-premium" class="hidden fade-in space-y-3.5">
+        <div class="glass-strong rounded-3xl p-4 space-y-2 border border-indigo-200/80">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full badge-diamond text-[10px] font-bold">💎 Modo Premium</span>
+          <h2 class="text-xl font-extrabold text-slate-900">Publicá tus servicios</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Aparecé en el apartado exclusivo de <strong>Servicios ofrecidos</strong> del Modo Contratar. Por el momento no tiene precio fijo: elegí un nivel y te enviamos una cotización personalizada por WhatsApp.
+          </p>
+        </div>
+
+        <div class="space-y-3" id="premiumPlansWrap">
+          <div onclick="selectPlan('Diamante')" id="plan-Diamante" class="plan-card glass-strong rounded-3xl p-4 cursor-pointer border-2 border-indigo-400 transition space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="badge-diamond px-3 py-1 rounded-full text-xs font-bold">💎 Plan Diamante</span>
+              <span class="text-[11px] font-bold text-indigo-700">Prioridad #1</span>
+            </div>
+            <p class="text-xs text-slate-700 font-medium">
+              <strong>Aparecés primero en la lista</strong> de Servicios Premium, arriba de todos los demás perfiles.
+            </p>
+            <button type="button" onclick="event.stopPropagation(); requestWhatsAppQuote('Diamante')" class="w-full btn-whatsapp py-2.5 rounded-2xl text-xs font-bold">
+              💬 Solicitar cotización por WhatsApp
+            </button>
+          </div>
+
+          <div onclick="selectPlan('Oro')" id="plan-Oro" class="plan-card glass rounded-3xl p-4 cursor-pointer border-2 border-transparent transition space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="badge-gold px-3 py-1 rounded-full text-xs font-bold">🥇 Plan Oro</span>
+              <span class="text-[11px] font-bold text-amber-700">Prioridad #2</span>
+            </div>
+            <p class="text-xs text-slate-700 font-medium">
+              <strong>Aparecés debajo de Diamante</strong>, sin importar la valoración de tu perfil (siempre arriba de Plata).
+            </p>
+            <button type="button" onclick="event.stopPropagation(); requestWhatsAppQuote('Oro')" class="w-full btn-whatsapp py-2.5 rounded-2xl text-xs font-bold">
+              💬 Solicitar cotización por WhatsApp
+            </button>
+          </div>
+
+          <div onclick="selectPlan('Plata')" id="plan-Plata" class="plan-card glass rounded-3xl p-4 cursor-pointer border-2 border-transparent transition space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="badge-silver px-3 py-1 rounded-full text-xs font-bold">🥈 Plan Plata</span>
+              <span class="text-[11px] font-bold text-slate-600">Prioridad #3</span>
+            </div>
+            <p class="text-xs text-slate-700 font-medium">
+              <strong>Aparecés a continuación de Diamante y Oro</strong>, ordenado automáticamente según la valoración (estrellas) de tu perfil.
+            </p>
+            <button type="button" onclick="event.stopPropagation(); requestWhatsAppQuote('Plata')" class="w-full btn-whatsapp py-2.5 rounded-2xl text-xs font-bold">
+              💬 Solicitar cotización por WhatsApp
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== NUEVA TAREA MANUAL (SOLO CONTRATAR) ==================== -->
+      <section id="view-new-task" class="hidden fade-in space-y-3.5">
+        <div class="flex items-center justify-between">
+          <button onclick="openView('hire-home')" class="glass px-3 py-1.5 rounded-full text-sm font-semibold text-slate-700">← Atrás</button>
+          <h2 class="font-bold text-base text-slate-900">Nueva tarea manual</h2>
+          <button onclick="showToast('Los precios sugeridos se calculan según el promedio de tu zona.')" class="glass w-8 h-8 rounded-full text-xs font-bold text-slate-700">i</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-600 uppercase tracking-wide px-1">Categoría</div>
+          <div id="newTaskCats" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Título de la tarea</label>
+            <input id="ntTitle" type="text" placeholder="Ej: Pérdida bajo bacha de cocina" class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-sky-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Descripción / Detalles</label>
+            <textarea id="ntDesc" rows="3" placeholder="Explicá qué hay que hacer y si necesitás que traigan herramientas..." class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-sky-300 resize-none"></textarea>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-semibold text-slate-600">Fotos del problema (opcional)</label>
+              <span class="text-[11px] text-slate-400">Hasta 3 fotos</span>
+            </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <div id="photoPreviewWrap" class="flex gap-2"></div>
+              <label class="w-20 h-20 rounded-2xl border-2 border-dashed border-slate-300/90 bg-white/50 flex flex-col items-center justify-center text-slate-500 text-xs font-medium cursor-pointer hover:bg-white/80 transition">
+                <span class="text-lg leading-none mb-0.5">+</span>
+                <span>Subir foto</span>
+                <input id="ntPhotos" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoPreview(event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-3 text-center">
+          <div class="flex items-center justify-between text-left">
+            <span class="text-xs font-bold text-slate-700">Presupuesto</span>
+            <span id="suggestedPriceBadge" class="text-[11px] font-semibold bg-amber-100/90 text-amber-800 px-2.5 py-1 rounded-full">
+              💡 Sugerido: $18.000 - $28.000
+            </span>
+          </div>
+          <div class="flex items-center justify-between bg-white/85 rounded-2xl border border-white p-2">
+            <button type="button" onclick="adjustNewTaskPrice(-2000)" class="w-11 h-11 rounded-xl bg-slate-100 text-xl font-bold text-slate-700 active:scale-95">−</button>
+            <div id="ntPriceDisplay" class="text-2xl font-extrabold text-slate-900">$22.000</div>
+            <button type="button" onclick="adjustNewTaskPrice(2000)" class="w-11 h-11 rounded-xl bg-slate-100 text-xl font-bold text-slate-700 active:scale-95">+</button>
+          </div>
+          <div class="text-xs text-slate-600">
+            Comisión cliente 5%: <strong id="ntFeeDisplay">+$1.100</strong> • Total: <strong id="ntTotalDisplay">$23.100</strong>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-3">
+          <div class="text-xs font-bold text-slate-700">Cuándo se realiza</div>
+          <div class="bg-slate-200/60 p-1 rounded-full grid grid-cols-2 gap-1">
+            <button type="button" id="schedUrgent" onclick="setSchedule('Hoy • Urgente')" class="py-2 rounded-full text-xs font-bold bg-white text-slate-900 shadow-sm">Hoy • Urgente</button>
+            <button type="button" id="schedLater" onclick="setSchedule('Programar fecha')" class="py-2 rounded-full text-xs font-semibold text-slate-600">Programar fecha</button>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <div>
+              <div class="text-sm font-bold text-slate-900">Solo trabajadores verificados</div>
+              <div class="text-[11px] text-slate-500">Con identidad y antecedentes validados</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="ntVerified" type="checkbox" checked class="sr-only peer">
+              <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-teal-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+        </div>
+
+        <button onclick="publishNewTask()" class="w-full btn-primary py-3.5 rounded-2xl text-sm font-bold">
+          Publicar tarea con Pago Protegido
+        </button>
+      </section>
+
+      <!-- ==================== PERFIL DE POSTULANTE / TRABAJADOR ==================== -->
+      <section id="view-worker-profile" class="hidden fade-in space-y-3.5">
+        <div class="flex items-center justify-between">
+          <button onclick="goBackFromWorkerProfile()" class="glass px-3 py-1.5 rounded-full text-sm font-semibold text-slate-700">← Atrás</button>
+          <h2 class="font-bold text-base text-slate-900">Perfil del Trabajador</h2>
+          <button onclick="openView('reviews')" class="glass px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700">Reseñas</button>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-3">
+          <div class="flex items-center gap-3.5">
+            <img id="wpAvatar" src="https://placehold.co/120x120/0d9488/ffffff?text=MB" alt="Trabajador" class="w-20 h-20 rounded-full object-cover border-2 border-white shadow-md shrink-0" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 id="wpName" class="text-lg font-extrabold text-slate-900 truncate">Mateo Benítez</h3>
+                <span class="text-sky-500 text-sm">✔</span>
+              </div>
+              <div id="wpTierBadge" class="inline-block mt-0.5"></div>
+              <div id="wpSpecialty" class="text-xs text-slate-600 mt-1">🌱 Jardinería y Mantenimiento</div>
+              <div id="wpZone" class="text-[11px] text-slate-500">📍 Córdoba Capital</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <span id="wpRating" class="glass-pill px-2.5 py-1 rounded-full text-xs font-semibold">⭐ 4.9 (42 changas)</span>
+            <span class="glass-pill px-2.5 py-1 rounded-full text-xs font-semibold">✓ DNI y Antecedentes</span>
+          </div>
+
+          <p id="wpBio" class="text-xs text-slate-600 leading-relaxed pt-1 border-t border-white/80">
+            Responsable y puntual. Cuento con herramientas propias para cada servicio.
+          </p>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-3">
+          <div class="flex items-end justify-between">
+            <div>
+              <div class="text-xs text-slate-500">Presupuesto base</div>
+              <div id="wpPrice" class="text-xl font-extrabold text-slate-900">$18.000</div>
+            </div>
+            <div class="text-right text-[11px] text-slate-600">
+              <div>Comisión 5% cliente: <strong id="wpFee">+$900</strong></div>
+              <div>Total cliente: <strong id="wpTotal">$18.900</strong></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openOfferModal(state.activeTaskTitle, state.agreedBasePrice)" class="glass py-3 rounded-2xl text-xs font-bold text-slate-800">Contraoferta</button>
+            <button onclick="openView('agreement')" class="btn-primary py-3 rounded-2xl text-xs font-bold">Acuerdo blindado</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ACUERDO BLINDADO ==================== -->
+      <section id="view-agreement" class="hidden fade-in space-y-3.5">
+        <div class="flex items-center justify-between">
+          <button onclick="openView('worker-profile')" class="glass px-3 py-1.5 rounded-full text-sm font-semibold text-slate-700">← Atrás</button>
+          <h2 class="font-bold text-base text-slate-900">Acuerdo blindado</h2>
+          <button onclick="showToast('El 100% queda protegido hasta validar con tu PIN.')" class="glass w-8 h-8 rounded-full text-xs font-bold text-slate-700">i</button>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-2">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">🔒 Sin adelantos directos • Pago Protegido</span>
+          <h3 id="agTaskTitle" class="text-lg font-extrabold text-slate-900">Corte de pasto y limpieza de patio</h3>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-2.5">
+          <div class="text-sm font-bold text-slate-900">📋 Alcance acordado</div>
+          <div id="agChecklist" class="space-y-2"></div>
+          <div class="pt-2 space-y-2">
+            <div class="flex gap-2">
+              <input id="agExtraName" type="text" placeholder="Ej: Poda de cerco" class="flex-1 rounded-xl bg-white/85 border border-white px-3 py-2 text-xs outline-none" />
+              <input id="agExtraCost" type="number" placeholder="$ ARS" class="w-24 rounded-xl bg-white/85 border border-white px-2.5 py-2 text-xs outline-none" />
+            </div>
+            <button onclick="addAgreedExtra()" class="w-full py-2.5 rounded-2xl bg-slate-900/5 hover:bg-slate-900/10 text-xs font-bold text-slate-800 transition">
+              + Proponer adicional acordado
+            </button>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-2">
+          <div class="text-sm font-bold text-slate-900">🔒 Precio cerrado (5% ambos)</div>
+          <div class="space-y-1.5 text-sm">
+            <div class="flex justify-between text-slate-600"><span>Monto acordado</span><span id="agBasePrice" class="font-semibold text-slate-900">$18.000</span></div>
+            <div class="flex justify-between text-slate-600"><span>Comisión cliente (5%)</span><span id="agClientFee" class="font-semibold">+$900</span></div>
+            <div class="flex justify-between font-extrabold text-slate-900 pt-1 border-t border-white/80"><span>Total cliente</span><span id="agClientTotal">$18.900</span></div>
+            <div class="flex justify-between text-slate-600 pt-1.5"><span>Comisión trabajador (5%)</span><span id="agWorkerFee" class="font-semibold text-rose-600">-$900</span></div>
+            <div class="flex justify-between font-extrabold text-emerald-700"><span>Trabajador recibe</span><span id="agWorkerNet">$17.100</span></div>
+          </div>
+        </div>
+
+        <button onclick="showToast('Podés cancelar gratis hasta 2 horas antes del inicio.')" class="w-full glass py-3 rounded-2xl text-xs font-bold text-slate-700">
+          Cancelar (gratis hasta 2h antes)
+        </button>
+        <button onclick="openView('progress'); showToast('¡Pago protegido! Ya podés seguir tu changa.');" class="w-full btn-primary py-3.5 rounded-2xl text-sm font-bold">
+          Confirmar y proteger pago
+        </button>
+      </section>
+
+      <!-- ==================== CHANGA EN CURSO (PIN + STEPPER) ==================== -->
+      <section id="view-progress" class="hidden fade-in space-y-3.5">
+        <div class="flex items-center justify-between">
+          <button onclick="goHomeForMode()" class="glass px-3 py-1.5 rounded-full text-sm font-semibold text-slate-700">← Inicio</button>
+          <h2 class="font-bold text-base text-slate-900">Changa en curso</h2>
+          <button onclick="openView('reviews')" class="glass px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700">Reseñas</button>
+        </div>
+
+        <div class="glass rounded-3xl p-2 overflow-hidden">
+          <div class="mini-map rounded-2xl h-40 relative overflow-hidden">
+            <svg class="absolute inset-0 w-full h-full" viewBox="0 0 360 160" fill="none">
+              <path d="M80 120 L130 82 L195 95 L255 55" stroke="#0d9488" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="80" cy="120" r="8" fill="#0d9488" stroke="#fff" stroke-width="3"/>
+              <circle cx="255" cy="55" r="9" fill="#0284c7" stroke="#fff" stroke-width="3"/>
+            </svg>
+            <div class="absolute top-3 right-3 glass-strong px-3 py-1 rounded-full text-xs font-bold text-slate-800">
+              🚶 Llega en 8 min • 1.2 km
+            </div>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-4">
+          <div class="text-xs font-semibold text-slate-700">
+            Trabajo: <strong id="progTaskTitle">Corte de pasto y limpieza de patio</strong> • <strong id="progPrice">$18.000</strong>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1 text-center">
+            <button onclick="setStep(0)" class="step-btn flex flex-col items-center gap-1" data-step="0">
+              <span class="step-dot w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-teal-600 text-white">✓</span>
+              <span class="text-[10px] font-bold text-slate-800">Aceptado</span>
+            </button>
+            <button onclick="setStep(1)" class="step-btn flex flex-col items-center gap-1" data-step="1">
+              <span class="step-dot w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-sky-500 text-white ring-4 ring-sky-200">2</span>
+              <span class="text-[10px] font-bold text-slate-800">En camino</span>
+            </button>
+            <button onclick="setStep(2)" class="step-btn flex flex-col items-center gap-1" data-step="2">
+              <span class="step-dot w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-white/80 text-slate-500 border border-white">3</span>
+              <span class="text-[10px] font-semibold text-slate-500">En progreso</span>
+            </button>
+            <button onclick="setStep(3)" class="step-btn flex flex-col items-center gap-1" data-step="3">
+              <span class="step-dot w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-white/80 text-slate-500 border border-white">4</span>
+              <span class="text-[10px] font-semibold text-slate-500">Finalizado</span>
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-white/85 border border-white p-3.5 text-center space-y-2">
+            <div class="text-xs font-semibold text-slate-500">Código de seguridad (PIN)</div>
+            <div class="text-2xl font-extrabold tracking-[0.25em] text-slate-900">4829</div>
+            <div class="flex gap-2 pt-1">
+              <input id="pinInput" type="text" maxlength="4" placeholder="Ingresá 4829" class="flex-1 text-center rounded-xl bg-slate-100 px-3 py-2 text-sm font-bold tracking-widest outline-none focus:ring-2 focus:ring-teal-400" oninput="checkPinInput()" />
+              <button id="finishAndRateBtn" onclick="openView('rating')" disabled class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-300 text-slate-500 transition cursor-not-allowed">
+                Finalizar y calificar
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="showToast('Chat seguro abierto.')" class="glass py-2.5 rounded-2xl text-xs font-bold text-slate-800">💬 Chatear</button>
+            <button onclick="openView('reviews')" class="glass py-2.5 rounded-2xl text-xs font-bold text-rose-700">⚠️ Soporte</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CALIFICACIÓN MUTUA ==================== -->
+      <section id="view-rating" class="hidden fade-in space-y-3.5">
+        <div class="flex items-center justify-between">
+          <button onclick="openView('progress')" class="glass px-3 py-1.5 rounded-full text-sm font-semibold text-slate-700">←</button>
+          <h2 class="font-bold text-base text-slate-900">Calificar Changa</h2>
+          <button onclick="goHomeForMode()" class="glass w-8 h-8 rounded-full text-xs font-bold text-slate-700">✕</button>
+        </div>
+
+        <div class="glass rounded-3xl p-4 text-center space-y-2.5">
+          <div class="text-sm font-bold text-slate-900">¿Cómo fue tu experiencia?</div>
+          <div id="starPicker" class="flex items-center justify-center gap-2 text-4xl select-none"></div>
+          <div id="starLabel" class="text-xs font-semibold text-slate-600">¡Excelente! (5/5)</div>
+        </div>
+
+        <div id="praiseChips" class="flex flex-wrap gap-2 justify-center"></div>
+
+        <div class="glass rounded-3xl p-3">
+          <textarea id="ratingComment" rows="3" class="w-full rounded-2xl bg-white/85 border border-white p-3 text-sm outline-none resize-none">Excelente trabajo, prolijo y rápido. Todo impecable.</textarea>
+        </div>
+
+        <button onclick="showToast('¡Valoración mutua enviada!'); openView('reviews');" class="w-full btn-primary py-3.5 rounded-2xl text-sm font-bold">
+          Enviar calificación y finalizar
+        </button>
+      </section>
+
+      <!-- ==================== RESEÑAS Y DERECHO A RÉPLICA ==================== -->
+      <section id="view-reviews" class="hidden fade-in space-y-3.5">
+        <div class="flex items-center justify-between">
+          <button onclick="goHomeForMode()" class="glass px-3 py-1.5 rounded-full text-sm font-semibold text-slate-700">← Atrás</button>
+          <h2 class="font-bold text-base text-slate-900">Reseñas y Mediación</h2>
+          <span class="glass w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-slate-700">i</span>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="text-sm font-bold text-slate-900">Carlos G.</div>
+            <span class="text-xs text-amber-500 font-bold">★★★★★ 5.0</span>
+          </div>
+          <p class="text-xs text-slate-700">Excelente trabajo, cumplió todo el alcance acordado y dejó el lugar limpio.</p>
+          <div id="publishedReplies" class="space-y-2"></div>
+          <button onclick="document.getElementById('replyBox').classList.toggle('hidden')" class="w-full py-2 rounded-2xl bg-slate-900/5 text-xs font-bold text-slate-800">
+            💬 Responder públicamente (Derecho a réplica)
+          </button>
+          <div id="replyBox" class="hidden space-y-2">
+            <textarea id="replyInput" rows="2" placeholder="Escribí tu respuesta pública..." class="w-full rounded-xl bg-white/85 border border-white p-2.5 text-xs outline-none resize-none"></textarea>
+            <button onclick="publishReply()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">Publicar respuesta</button>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-2.5">
+          <div class="text-sm font-bold text-slate-900">Evidencia del trabajo (Antes / Después)</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <img src="https://placehold.co/300x200/65a30d/ffffff?text=Antes" alt="Antes" class="w-full h-24 object-cover rounded-2xl border border-white" />
+            <img src="https://placehold.co/300x200/16a34a/ffffff?text=Despues" alt="Después" class="w-full h-24 object-cover rounded-2xl border border-white" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PERFIL (SIMPLE Y CLARO) ==================== -->
+      <section id="view-profile" class="hidden fade-in space-y-3.5">
+        <div class="glass-strong rounded-3xl p-5 text-center space-y-3">
+          <img id="pfAvatar" src="https://placehold.co/140x140/0f172a/ffffff?text=MB" alt="Foto de perfil" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md mx-auto" />
+          <div>
+            <div class="flex items-center justify-center gap-1.5">
+              <h2 id="pfName" class="text-xl font-extrabold text-slate-900">Mateo Benítez</h2>
+              <span class="text-sky-500 text-base">✔</span>
+            </div>
+            <div id="pfLocation" class="text-xs font-medium text-slate-600 mt-0.5">📍 Jesús María, Córdoba</div>
+          </div>
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <span class="glass-pill px-3 py-1 rounded-full text-xs font-bold text-slate-800">⭐ 4.9 (42 changas)</span>
+            <span id="pfModePill" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">Modo Contratar</span>
+            <span id="pfProviderBadge" class="glass-pill px-3 py-1 rounded-full text-[11px] font-bold text-slate-700">✉️ Email</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="openEditProfile()" class="btn-primary py-2.5 rounded-2xl text-xs font-bold">✏️ Editar perfil</button>
+            <button onclick="openModeSelect()" class="glass py-2.5 rounded-2xl text-xs font-bold text-slate-800">⇄ Cambiar modo</button>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Sobre mí</div>
+            <p id="pfBio" class="text-sm text-slate-700 mt-1 leading-relaxed">Especialista en mantenimiento del hogar, jardinería y plomería. Puntual y prolijo.</p>
+          </div>
+          <div class="pt-2 border-t border-white/80">
+            <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400 mb-1.5">Especialidades / Rubros</div>
+            <div id="pfSpecialties" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="pt-2 border-t border-white/80">
+            <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Herramientas propias</div>
+            <p id="pfTools" class="text-xs text-slate-700 mt-1">Bordeadora eléctrica, taladro, caja de herramientas completa</p>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-2.5 text-xs">
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500 font-medium">Teléfono</span>
+            <span id="pfPhone" class="font-bold text-slate-900">+54 9 3525 00-0000</span>
+          </div>
+          <div class="flex justify-between gap-2 pt-2 border-t border-white/80">
+            <span class="text-slate-500 font-medium">Correo</span>
+            <span id="pfEmail" class="font-bold text-slate-900 truncate">mateo.benitez@changas.com.ar</span>
+          </div>
+          <div class="flex justify-between gap-2 pt-2 border-t border-white/80">
+            <span class="text-slate-500 font-medium">Disponibilidad</span>
+            <span id="pfAvailability" class="font-bold text-slate-900">Mañana y Tarde • Urgencias</span>
+          </div>
+        </div>
+
+        <button onclick="logout()" class="w-full glass py-3 rounded-2xl text-xs font-bold text-rose-700">
+          Cerrar sesión
+        </button>
+      </section>
+
+      <!-- ==================== EDITOR COMPLETO DE PERFIL ==================== -->
+      <section id="view-edit-profile" class="hidden fade-in space-y-3.5">
+        <div class="flex items-center justify-between">
+          <button onclick="openView('profile')" class="glass px-3 py-1.5 rounded-full text-sm font-semibold text-slate-700">← Cancelar</button>
+          <h2 class="font-bold text-base text-slate-900">Editar perfil</h2>
+          <button onclick="saveProfile()" class="text-xs font-extrabold text-sky-700 px-2">Guardar</button>
+        </div>
+
+        <form onsubmit="event.preventDefault(); saveProfile();" class="space-y-3.5">
+          <div class="glass rounded-3xl p-4 flex items-center gap-4">
+            <img id="epAvatarPreview" src="https://placehold.co/120x120/0f172a/ffffff?text=MB" alt="Preview" class="w-16 h-16 rounded-full object-cover border-2 border-white shadow-sm shrink-0" />
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-slate-900">Foto de perfil</div>
+              <label class="inline-block glass-pill px-3 py-1.5 rounded-full text-xs font-bold text-slate-800 cursor-pointer">
+                Cambiar foto
+                <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <div class="glass rounded-3xl p-4 space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo</label>
+              <input id="epName" type="text" required class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm font-medium outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Barrio / Ciudad</label>
+              <input id="epLocation" type="text" required class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm font-medium outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono</label>
+              <input id="epPhone" type="tel" class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm font-medium outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Correo electrónico</label>
+              <input id="epEmail" type="email" required class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm font-medium outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Biografía / Sobre mí</label>
+              <textarea id="epBio" rows="3" class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm outline-none resize-none"></textarea>
+            </div>
+          </div>
+
+          <div class="glass rounded-3xl p-4 space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-2">Especialidades / Rubros</label>
+              <div id="epSpecialtyChips" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Herramientas propias (separadas por coma)</label>
+              <input id="epTools" type="text" placeholder="Ej: Taladro, bordeadora, llave francesa" class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Disponibilidad horaria</label>
+              <input id="epAvailability" type="text" placeholder="Ej: Mañana, Tarde, Urgencias 24h" class="w-full rounded-2xl bg-white/85 border border-white px-3.5 py-2.5 text-sm outline-none" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full btn-primary py-3.5 rounded-2xl text-sm font-bold">
+            Guardar cambios
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <nav id="bottomTabBar" class="hidden tabbar-wrap glass-strong rounded-[28px] p-1.5 grid grid-cols-4 gap-1"></nav>
+
+    <!-- ==================== MODAL DE CONTRAOFERTA (5% AMBOS) ==================== -->
+    <div id="offerModal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-end justify-center">
+      <div class="sheet-up glass-strong w-full max-w-[430px] rounded-t-[34px] p-5 pb-7 space-y-4">
+        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto"></div>
+        <div class="flex items-start justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Enviar contraoferta</h3>
+            <span class="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-bold">🔒 Pago protegido</span>
+          </div>
+          <button onclick="closeOfferModal()" class="w-9 h-9 rounded-full bg-slate-200/70 text-slate-700 font-bold">✕</button>
+        </div>
+
+        <div id="omTaskTitle" class="text-sm font-semibold text-slate-700">Tarea</div>
+
+        <div class="flex items-center justify-between bg-white/90 border border-white rounded-2xl p-2">
+          <button type="button" onclick="adjustOffer(-1000)" class="w-11 h-11 rounded-xl bg-slate-100 text-xl font-bold text-slate-700">−</button>
+          <input id="omInput" type="number" value="20000" oninput="renderOfferBreakdown()" class="w-36 text-center text-2xl font-extrabold text-slate-900 bg-transparent outline-none" />
+          <button type="button" onclick="adjustOffer(1000)" class="w-11 h-11 rounded-xl bg-slate-100 text-xl font-bold text-slate-700">+</button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="adjustOffer(-2000)" class="glass py-1.5 rounded-full text-[11px] font-bold text-slate-700">-$2.000</button>
+          <button type="button" onclick="adjustOffer(-1000)" class="glass py-1.5 rounded-full text-[11px] font-bold text-slate-700">-$1.000</button>
+          <button type="button" onclick="adjustOffer(1000)" class="glass py-1.5 rounded-full text-[11px] font-bold text-slate-700">+$1.000</button>
+          <button type="button" onclick="adjustOffer(2000)" class="glass py-1.5 rounded-full text-[11px] font-bold text-slate-700">+$2.000</button>
+        </div>
+
+        <div class="glass rounded-2xl p-3.5 space-y-1.5 text-xs">
+          <div class="font-bold text-slate-800 mb-1">Desglose de comisión (5% ambos)</div>
+          <div class="flex justify-between text-slate-600"><span>Monto acordado</span><span id="omBase" class="font-semibold text-slate-900">$20.000</span></div>
+          <div class="flex justify-between text-slate-600"><span>Comisión cliente (5%)</span><span id="omClientFee" class="font-semibold">+$1.000</span></div>
+          <div class="flex justify-between font-extrabold text-slate-900 pt-1 border-t border-white/80"><span>Total a pagar cliente</span><span id="omClientTotal">$21.000</span></div>
+          <div class="flex justify-between text-slate-600 pt-1.5"><span>Comisión trabajador (5%)</span><span id="omWorkerFee" class="font-semibold text-rose-600">-$1.000</span></div>
+          <div class="flex justify-between font-extrabold text-emerald-700"><span>Trabajador recibe</span><span id="omWorkerNet">$19.000</span></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <input id="omMessage" type="text" oninput="checkContactFraud()" placeholder="Nota opcional (no compartas teléfonos ni redes)" class="w-full rounded-xl bg-white/85 border border-white px-3 py-2 text-xs outline-none" />
+          <div id="omWarning" class="hidden rounded-xl bg-amber-100 border border-amber-200 px-3 py-2 text-[11px] font-semibold text-amber-900">
+            ⚠️ No compartas teléfonos ni redes antes de confirmar.
+          </div>
+        </div>
+
+        <button onclick="confirmOffer()" class="w-full btn-primary py-3.5 rounded-2xl text-sm font-bold">
+          Confirmar contraoferta
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL SIMULADO OAUTH (GOOGLE / FACEBOOK) ==================== -->
+    <div id="socialAuthModal" class="hidden fixed inset-0 z-[90] bg-slate-900/35 backdrop-blur-sm flex items-end justify-center">
+      <div class="sheet-up glass-strong w-full max-w-[430px] rounded-t-[34px] p-5 pb-7 space-y-4">
+        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto"></div>
+        <div class="flex items-start justify-between">
+          <div>
+            <h3 id="socialModalTitle" class="text-lg font-extrabold text-slate-900">Continuar con Google</h3>
+            <p class="text-xs text-slate-600 mt-0.5">Confirmá tus datos para crear o iniciar tu cuenta demo</p>
+          </div>
+          <button onclick="closeSocialAuthModal()" class="w-9 h-9 rounded-full bg-slate-200/70 text-slate-700 font-bold">✕</button>
+        </div>
+
+        <form onsubmit="confirmSocialAuth(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo</label>
+            <input id="socialNameInput" type="text" required class="w-full rounded-2xl bg-white/90 border border-white px-4 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-sky-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Correo electrónico</label>
+            <input id="socialEmailInput" type="email" required class="w-full rounded-2xl bg-white/90 border border-white px-4 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-sky-300" />
+          </div>
+          <button type="submit" class="w-full btn-primary py-3 rounded-2xl text-sm font-bold">
+            Continuar y entrar a Changas
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "5493525632128";
+
+    const CATEGORIES = [
+      { id: "Todas", icon: "✨", range: [12000, 30000] },
+      { id: "Hogar", icon: "🏠", range: [14000, 26000] },
+      { id: "Jardín", icon: "🌱", range: [15000, 25000] },
+      { id: "Plomería", icon: "🚰", range: [18000, 28000] },
+      { id: "Electricidad", icon: "⚡", range: [22000, 38000] },
+      { id: "Fletes", icon: "🚚", range: [20000, 40000] }
+    ];
+
+    const PROFILE_STORAGE_KEY = "changas_user_profile_v2";
+    const USERS_STORAGE_KEY = "changas_registered_users_v1";
+    const SESSION_STORAGE_KEY = "changas_current_session_v1";
+    const DEMO_OTP_CODE = "1234";
+    const DEFAULT_PROFILE = {
+      name: "Mateo Benítez",
+      location: "Jesús María, Córdoba",
+      phone: "+54 9 3525 00-0000",
+      email: "mateo.benitez@changas.com.ar",
+      bio: "Especialista en mantenimiento del hogar, jardinería y plomería. Puntual y prolijo.",
+      specialties: ["Jardín", "Plomería", "Hogar"],
+      tools: "Bordeadora eléctrica, taladro, caja de herramientas completa",
+      availability: "Mañana y Tarde • Urgencias",
+      authProvider: "Email",
+      avatar: "https://placehold.co/140x140/0f172a/ffffff?text=MB"
+    };
+
+    function loadUsers() {
+      try {
+        const saved = localStorage.getItem(USERS_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return [{ ...DEFAULT_PROFILE, password: "123456" }];
+    }
+
+    function saveUsers(users) {
+      try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users)); } catch (e) {}
+    }
+
+    function loadProfile() {
+      try {
+        const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
+        return saved ? { ...DEFAULT_PROFILE, ...JSON.parse(saved) } : { ...DEFAULT_PROFILE };
+      } catch (e) {
+        return { ...DEFAULT_PROFILE };
+      }
+    }
+
+    const state = {
+      loggedIn: false,
+      mode: null,
+      currentView: "login",
+      prevView: "hire-home",
+      authTab: "login",
+      loginMethod: "email",
+      socialProvider: "Google",
+      users: loadUsers(),
+      profile: loadProfile(),
+      tempSpecialties: [],
+      tempAvatar: null,
+      serviceCategory: "Todas",
+      jobCategory: "Todas",
+      newTaskCat: "Plomería",
+      newTaskPrice: 22000,
+      newTaskSchedule: "Hoy • Urgente",
+      selectedPlan: "Diamante",
+      activeTaskTitle: "Corte de pasto y limpieza de patio",
+      agreedBasePrice: 18000,
+      agreedExtras: [
+        { label: "Trabajo principal según alcance", cost: 0 },
+        { label: "Limpieza final del área", cost: 0 }
+      ],
+      ratingStars: 5,
+      selectedPraises: ["Puntualidad", "Prolijidad"],
+      myTasks: [
+        { id: 101, category: "Jardín", icon: "🌱", title: "Corte de pasto y limpieza de patio", zone: "Barrio General Paz", price: 18000, status: "2 postulantes", workerName: "Mateo Benítez" },
+        { id: 102, category: "Plomería", icon: "🚰", title: "Cambio de flexible bajo bacha", zone: "Alta Córdoba", price: 24000, status: "En curso • PIN 4829", workerName: "Lucas Pereyra" }
+      ],
+      openJobs: [
+        { id: 201, category: "Electricidad", icon: "⚡", title: "Instalación de disyuntor diferencial", zone: "Nueva Córdoba • 2.1 km", price: 30000, clientRating: "4.9", tag: "Hoy • Urgente" },
+        { id: 202, category: "Jardín", icon: "🌱", title: "Poda de cerco y limpieza de hojas", zone: "Jesús María Centro • 1.0 km", price: 19000, clientRating: "4.8", tag: "Hoy • Tarde" },
+        { id: 203, category: "Plomería", icon: "🚰", title: "Reparación de pérdida en baño", zone: "Colonia Caroya • 3.4 km", price: 26000, clientRating: "5.0", tag: "Programado" },
+        { id: 204, category: "Fletes", icon: "🚚", title: "Flete chico (heladera y mesa)", zone: "Alberdi a Cofico", price: 22000, clientRating: "4.7", tag: "Hoy • Tarde" },
+        { id: 205, category: "Hogar", icon: "🏠", title: "Armado de placard de 2 puertas", zone: "B° Sierras y Parque", price: 17000, clientRating: "4.9", tag: "Programado" }
+      ],
+      premiumServices: [
+        { id: 301, name: "Lucía Fernández", specialty: "Electricidad", icon: "⚡", tier: "diamond", rating: 4.8, jobs: 64, zone: "Córdoba Capital", price: 28000, bio: "Electricista matriculada. Instalaciones, tableros y urgencias domiciliarias.", avatar: "https://placehold.co/120x120/4f46e5/ffffff?text=LF" },
+        { id: 302, name: "Martín Gómez", specialty: "Plomería", icon: "🚰", tier: "diamond", rating: 4.9, jobs: 81, zone: "Jesús María", price: 25000, bio: "Detección de pérdidas, griferías, termotanques y gasista habilitado.", avatar: "https://placehold.co/120x120/0284c7/ffffff?text=MG" },
+        { id: 303, name: "Diego Sosa", specialty: "Hogar", icon: "🏠", tier: "gold", rating: 4.3, jobs: 19, zone: "Colonia Caroya", price: 18000, bio: "Pintura interior, durlock, armado de muebles y reparaciones rápidas.", avatar: "https://placehold.co/120x120/d97706/ffffff?text=DS" },
+        { id: 304, name: "Sofía Morales", specialty: "Jardín", icon: "🌱", tier: "silver", rating: 4.9, jobs: 53, zone: "Jesús María", price: 16500, bio: "Mantenimiento de jardines, poda estacional y parquización.", avatar: "https://placehold.co/120x120/0d9488/ffffff?text=SM" },
+        { id: 305, name: "Javier Ruiz", specialty: "Fletes", icon: "🚚", tier: "silver", rating: 4.6, jobs: 37, zone: "Córdoba Capital", price: 24000, bio: "Fletes chicos y mudanzas con ayudante y mantas de protección.", avatar: "https://placehold.co/120x120/475569/ffffff?text=JR" },
+        { id: 306, name: "Camila Torres", specialty: "Hogar", icon: "🏠", tier: "silver", rating: 4.2, jobs: 14, zone: "Alta Córdoba", price: 15000, bio: "Limpieza profunda del hogar y organización de espacios.", avatar: "https://placehold.co/120x120/64748b/ffffff?text=CT" }
+      ]
+    };
+
+    const fmtARS = (n) => "$" + Math.round(n).toLocaleString("es-AR");
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2700);
+    }
+
+    function setAuthTab(tab) {
+      state.authTab = tab;
+      const isLogin = tab === "login";
+      document.getElementById("authTabLogin").className = isLogin ? "py-2 rounded-full text-xs font-bold bg-white text-slate-900 shadow-sm transition" : "py-2 rounded-full text-xs font-semibold text-slate-600 transition";
+      document.getElementById("authTabSignup").className = !isLogin ? "py-2 rounded-full text-xs font-bold bg-white text-slate-900 shadow-sm transition" : "py-2 rounded-full text-xs font-semibold text-slate-600 transition";
+      document.getElementById("authPanelLogin").classList.toggle("hidden", !isLogin);
+      document.getElementById("authPanelSignup").classList.toggle("hidden", isLogin);
+      document.getElementById("authSwitchText").textContent = isLogin ? "¿No tenés cuenta?" : "¿Ya tenés una cuenta?";
+      document.getElementById("authSwitchBtn").textContent = isLogin ? "Crear cuenta" : "Iniciar sesión";
+    }
+
+    function toggleAuthTab() { setAuthTab(state.authTab === "login" ? "signup" : "login"); }
+
+    function setLoginMethod(method) {
+      state.loginMethod = method;
+      const isEmail = method === "email";
+      document.getElementById("loginMethodEmailBtn").className = isEmail ? "px-3 py-1 rounded-full font-bold bg-slate-900 text-white transition" : "px-3 py-1 rounded-full font-semibold glass text-slate-700 transition";
+      document.getElementById("loginMethodPhoneBtn").className = !isEmail ? "px-3 py-1 rounded-full font-bold bg-slate-900 text-white transition" : "px-3 py-1 rounded-full font-semibold glass text-slate-700 transition";
+      document.getElementById("loginEmailForm").classList.toggle("hidden", !isEmail);
+      document.getElementById("loginPhoneForm").classList.toggle("hidden", isEmail);
+    }
+
+    function normalizePhone(raw) { return "+54 9 " + raw.replace(/^\+?54\s*9?\s*/, "").trim(); }
+
+    function completeAuthSession(userObj, message) {
+      state.loggedIn = true;
+      state.profile = { ...DEFAULT_PROFILE, ...userObj };
+      delete state.profile.password;
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(state.profile));
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ email: state.profile.email, phone: state.profile.phone }));
+      } catch (e) {}
+      openModeSelect();
+      if (message) showToast(message);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPassword").value;
+      const found = state.users.find(u => (u.email || "").toLowerCase() === email && u.password === pass);
+      if (!found) { showToast("Correo o contraseña incorrectos. Probá crear una cuenta o usar la demo."); return; }
+      completeAuthSession(found, `¡Bienvenido de nuevo, ${found.name.split(" ")[0]}!`);
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById("suName").value.trim();
+      const email = document.getElementById("suEmail").value.trim().toLowerCase();
+      const rawPhone = document.getElementById("suPhone").value.trim();
+      const password = document.getElementById("suPassword").value;
+      if (!name || !rawPhone) { showToast("Completá tu nombre y número de celular."); return; }
+      const otpVisible = !document.getElementById("signupOtpWrap").classList.contains("hidden");
+      if (otpVisible && document.getElementById("signupOtpInput").value.trim() !== DEMO_OTP_CODE) {
+        showToast(`Código SMS incorrecto. Usá el código demo: ${DEMO_OTP_CODE}`);
+        return;
+      }
+      const phone = normalizePhone(rawPhone);
+      const initials = name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+      const newUser = {
+        ...DEFAULT_PROFILE,
+        name,
+        email: email || `${rawPhone.replace(/\D/g, "")}@changas.app`,
+        phone,
+        password,
+        authProvider: otpVisible ? "Celular (SMS)" : "Email",
+        avatar: `https://placehold.co/140x140/0f172a/ffffff?text=${initials}`
+      };
+      const existingIdx = state.users.findIndex(u => (u.email && u.email === newUser.email) || u.phone === newUser.phone);
+      if (existingIdx >= 0) state.users[existingIdx] = newUser;
+      else state.users.push(newUser);
+      saveUsers(state.users);
+      completeAuthSession(newUser, `¡Cuenta creada con éxito, ${name.split(" ")[0]}!`);
+    }
+
+    function sendOtpCode(context) {
+      if (context === "login") {
+        if (document.getElementById("loginPhone").value.trim().replace(/\D/g, "").length < 6) {
+          showToast("Ingresá un número de celular válido.");
+          return;
+        }
+        document.getElementById("loginOtpWrap").classList.remove("hidden");
+        document.getElementById("loginPhoneSendBtn").classList.add("hidden");
+        document.getElementById("loginPhoneVerifyBtn").classList.remove("hidden");
+      } else {
+        if (document.getElementById("suPhone").value.trim().replace(/\D/g, "").length < 6) {
+          showToast("Ingresá tu número de celular primero.");
+          return;
+        }
+        document.getElementById("signupOtpWrap").classList.remove("hidden");
+      }
+      showToast(`SMS enviado. Código demo: ${DEMO_OTP_CODE}`);
+    }
+
+    function verifyOtpAndAuth(context) {
+      if (context !== "login") return;
+      const rawPhone = document.getElementById("loginPhone").value.trim();
+      if (document.getElementById("loginOtpInput").value.trim() !== DEMO_OTP_CODE) {
+        showToast(`Código incorrecto. Usá el código demo: ${DEMO_OTP_CODE}`);
+        return;
+      }
+      const phone = normalizePhone(rawPhone);
+      const digits = rawPhone.replace(/\D/g, "");
+      let user = state.users.find(u => (u.phone || "").replace(/\D/g, "").endsWith(digits.slice(-7)));
+      if (!user) {
+        user = { ...DEFAULT_PROFILE, name: "Usuario Changas", phone, email: `${digits}@changas.app`, authProvider: "Celular (SMS)", avatar: "https://placehold.co/140x140/0d9488/ffffff?text=UC" };
+        state.users.push(user);
+        saveUsers(state.users);
+      }
+      completeAuthSession(user, "¡Celular verificado con éxito!");
+    }
+
+    function openSocialAuthModal(provider) {
+      state.socialProvider = provider;
+      document.getElementById("socialModalTitle").textContent = `Continuar con ${provider}`;
+      const isGoogle = provider === "Google";
+      document.getElementById("socialNameInput").value = isGoogle ? "Valentina Gómez" : "Lucas Morales";
+      document.getElementById("socialEmailInput").value = isGoogle ? "valentina.gomez@gmail.com" : "lucas.morales@facebook.com";
+      document.getElementById("socialAuthModal").classList.remove("hidden");
+    }
+
+    function closeSocialAuthModal() { document.getElementById("socialAuthModal").classList.add("hidden"); }
+
+    function confirmSocialAuth(e) {
+      e.preventDefault();
+      const name = document.getElementById("socialNameInput").value.trim();
+      const email = document.getElementById("socialEmailInput").value.trim().toLowerCase();
+      const provider = state.socialProvider;
+      const initials = name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+      let user = state.users.find(u => (u.email || "").toLowerCase() === email);
+      if (!user) {
+        user = { ...DEFAULT_PROFILE, name, email, authProvider: provider, avatar: `https://placehold.co/140x140/${provider === "Google" ? "0284c7" : "1877f2"}/ffffff?text=${initials}` };
+        state.users.push(user);
+        saveUsers(state.users);
+      } else {
+        user.authProvider = provider;
+      }
+      closeSocialAuthModal();
+      completeAuthSession(user, `¡Sesión iniciada con ${provider}!`);
+    }
+
+    function demoLogin() {
+      completeAuthSession(state.users[0] || DEFAULT_PROFILE, "Sesión demo iniciada.");
+    }
+
+    function openModeSelect() {
+      document.getElementById("modeSelectName").textContent = state.profile.name.split(" ")[0];
+      document.getElementById("appHeader").classList.add("hidden");
+      document.getElementById("bottomTabBar").classList.add("hidden");
+      hideAllViews();
+      document.getElementById("view-mode-select").classList.remove("hidden");
+    }
+
+    function selectAppMode(mode) {
+      state.mode = mode;
+      document.getElementById("appHeader").classList.remove("hidden");
+      document.getElementById("bottomTabBar").classList.remove("hidden");
+      updateHeaderAndTabs();
+      if (mode === "contratar") { openView("hire-home"); showToast("Modo Contratar activado."); }
+      else { openView("work-jobs"); showToast("Modo Trabajar activado."); }
+    }
+
+    function logout() {
+      state.loggedIn = false;
+      state.mode = null;
+      document.getElementById("appHeader").classList.add("hidden");
+      document.getElementById("bottomTabBar").classList.add("hidden");
+      hideAllViews();
+      document.getElementById("view-login").classList.remove("hidden");
+      showToast("Sesión cerrada.");
+    }
+
+    function goHomeForMode() {
+      if (state.mode === "trabajar") openView("work-jobs");
+      else openView("hire-home");
+    }
+
+    function updateHeaderAndTabs() {
+      document.getElementById("headerModeBadge").textContent = state.mode === "contratar" ? "Modo Contratar ⇄" : "Modo Trabajar ⇄";
+      document.getElementById("headerCity").textContent = "📍 " + state.profile.location;
+      document.getElementById("headerAvatar").src = state.profile.avatar;
+
+      const nav = document.getElementById("bottomTabBar");
+      const items = state.mode === "contratar"
+        ? [
+            { id: "hire-home", icon: "🏠", label: "Inicio" },
+            { id: "services-premium", icon: "★", label: "Servicios" },
+            { id: "new-task", icon: "➕", label: "Publicar" },
+            { id: "profile", icon: "👤", label: "Perfil" }
+          ]
+        : [
+            { id: "work-jobs", icon: "🧰", label: "Trabajos" },
+            { id: "worker-premium", icon: "💎", label: "Premium" },
+            { id: "progress", icon: "🗺️", label: "En curso" },
+            { id: "profile", icon: "👤", label: "Perfil" }
+          ];
+
+      nav.innerHTML = items.map(item => {
+        const active = state.currentView === item.id;
+        return `
+          <button onclick="openView('${item.id}')" class="py-2 rounded-[22px] flex flex-col items-center gap-0.5 text-[10px] transition ${active ? "bg-slate-900/10 text-slate-900 font-bold" : "text-slate-600 font-semibold"}">
+            <span class="text-lg leading-none">${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function hideAllViews() {
+      document.querySelectorAll("main > section").forEach(sec => sec.classList.add("hidden"));
+    }
+
+    function openView(viewId) {
+      if (state.mode === "contratar" && (viewId === "work-jobs" || viewId === "worker-premium")) {
+        showToast("Cambiá a Modo Trabajar para ver anuncios o planes.");
+        return;
+      }
+      if (state.mode === "trabajar" && (viewId === "new-task" || viewId === "services-premium" || viewId === "hire-home")) {
+        showToast("Cambiá a Modo Contratar para publicar o contratar.");
+        return;
+      }
+      if (viewId === "worker-profile") state.prevView = state.currentView;
+      state.currentView = viewId;
+      hideAllViews();
+      const target = document.getElementById("view-" + viewId);
+      if (target) target.classList.remove("hidden");
+      document.getElementById("mainScroll").scrollTop = 0;
+      if (state.mode) updateHeaderAndTabs();
+      if (viewId === "hire-home") renderMyTasks();
+      if (viewId === "services-premium") { renderServiceCategories(); renderPremiumServices(); }
+      if (viewId === "work-jobs") { renderJobCategories(); renderOpenJobs(); }
+      if (viewId === "new-task") { renderNewTaskCats(); updateNewTaskPriceUI(); }
+      if (viewId === "agreement") renderAgreement();
+      if (viewId === "progress") renderProgress();
+      if (viewId === "rating") renderRatingView();
+      if (viewId === "profile") renderProfile();
+    }
+
+    function renderMyTasks() {
+      const wrap = document.getElementById("myTasksList");
+      document.getElementById("myTasksCount").textContent = `${state.myTasks.length} activas`;
+      wrap.innerHTML = state.myTasks.map(task => `
+        <article class="glass rounded-3xl p-4 space-y-2.5 fade-in">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100/90 text-emerald-800 text-[11px] font-bold">${task.icon} ${task.category}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/80 text-slate-700 text-[11px] font-semibold">${task.status}</span>
+            </div>
+            <div class="text-base font-extrabold text-slate-900 whitespace-nowrap">${fmtARS(task.price)}</div>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-[15px] text-slate-900">${task.title}</h3>
+            <p class="text-xs text-slate-600 mt-0.5">📍 ${task.zone} • 🛡️ Comisión 5% ambos</p>
+          </div>
+          <div class="pt-2 border-t border-white/80 flex items-center justify-between gap-2">
+            <button onclick="openWorkerProfileFromTask('${task.title.replace(/'/g, "")}', ${task.price}, '${task.workerName}')" class="text-xs font-bold text-slate-700 hover:text-slate-900 py-1 px-2 rounded-xl hover:bg-white/60">Ver postulante</button>
+            <button onclick="state.activeTaskTitle='${task.title.replace(/'/g, "")}'; state.agreedBasePrice=${task.price}; openView('progress')" class="btn-primary px-3.5 py-1.5 rounded-full text-xs font-bold">Seguir changa ›</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function getSortedPremiumServices() {
+      const tierWeight = { diamond: 0, gold: 1, silver: 2 };
+      const filtered = state.serviceCategory === "Todas" ? [...state.premiumServices] : state.premiumServices.filter(s => s.specialty === state.serviceCategory);
+      return filtered.sort((a, b) => {
+        const diff = tierWeight[a.tier] - tierWeight[b.tier];
+        if (diff !== 0) return diff;
+        if (a.tier === "silver" && b.tier === "silver") return b.rating - a.rating;
+        return 0;
+      });
+    }
+
+    function renderServiceCategories() {
+      document.getElementById("serviceCategoryChips").innerHTML = CATEGORIES.map(cat => `
+        <button onclick="state.serviceCategory='${cat.id}'; renderServiceCategories(); renderPremiumServices();" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition ${state.serviceCategory === cat.id ? "bg-slate-900 text-white shadow" : "glass text-slate-700"}">
+          <span>${cat.icon}</span> ${cat.id}
+        </button>
+      `).join("");
+    }
+
+    function renderPremiumServices() {
+      const list = getSortedPremiumServices();
+      const wrap = document.getElementById("premiumServicesList");
+      if (!list.length) {
+        wrap.innerHTML = `<div class="glass rounded-3xl p-6 text-center text-xs text-slate-600">No hay servicios premium en esta categoría todavía.</div>`;
+        return;
+      }
+      const tierBadge = {
+        diamond: `<span class="badge-diamond px-2.5 py-0.5 rounded-full text-[10px] font-bold">💎 Diamante</span>`,
+        gold: `<span class="badge-gold px-2.5 py-0.5 rounded-full text-[10px] font-bold">🥇 Oro</span>`,
+        silver: `<span class="badge-silver px-2.5 py-0.5 rounded-full text-[10px] font-bold">🥈 Plata</span>`
+      };
+      wrap.innerHTML = list.map(s => `
+        <article class="glass-strong rounded-3xl p-4 space-y-3 fade-in">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${s.avatar}" alt="${s.name}" class="w-14 h-14 rounded-2xl object-cover border-2 border-white shadow-sm shrink-0" />
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${tierBadge[s.tier]}
+                  <span class="text-[11px] font-bold text-amber-600">★ ${s.rating.toFixed(1)}</span>
+                </div>
+                <h3 class="font-extrabold text-[15px] text-slate-900 mt-1 truncate">${s.name}</h3>
+                <div class="text-[11px] text-slate-600">${s.icon} ${s.specialty} • ${s.zone}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] text-slate-500">Desde</div>
+              <div class="text-sm font-extrabold text-slate-900">${fmtARS(s.price)}</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${s.bio}</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="openPremiumWorkerProfile(${s.id})" class="glass py-2 rounded-2xl text-xs font-bold text-slate-800">Ver perfil</button>
+            <button onclick="openOfferModal('${s.specialty} con ${s.name}', ${s.price})" class="btn-primary py-2 rounded-2xl text-xs font-bold">Contratar / Ofertar</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function openPremiumWorkerProfile(id) {
+      const s = state.premiumServices.find(x => x.id === id);
+      if (!s) return;
+      state.activeTaskTitle = `${s.specialty} con ${s.name}`;
+      state.agreedBasePrice = s.price;
+      const tierMap = {
+        diamond: `<span class="badge-diamond px-2.5 py-0.5 rounded-full text-[10px] font-bold">💎 Diamante</span>`,
+        gold: `<span class="badge-gold px-2.5 py-0.5 rounded-full text-[10px] font-bold">🥇 Oro</span>`,
+        silver: `<span class="badge-silver px-2.5 py-0.5 rounded-full text-[10px] font-bold">🥈 Plata</span>`
+      };
+      document.getElementById("wpAvatar").src = s.avatar;
+      document.getElementById("wpName").textContent = s.name;
+      document.getElementById("wpTierBadge").innerHTML = tierMap[s.tier];
+      document.getElementById("wpSpecialty").textContent = `${s.icon} ${s.specialty}`;
+      document.getElementById("wpZone").textContent = `📍 ${s.zone}`;
+      document.getElementById("wpRating").textContent = `⭐ ${s.rating.toFixed(1)} (${s.jobs} changas)`;
+      document.getElementById("wpBio").textContent = s.bio;
+      document.getElementById("wpPrice").textContent = fmtARS(s.price);
+      const fee = s.price * 0.05;
+      document.getElementById("wpFee").textContent = "+" + fmtARS(fee);
+      document.getElementById("wpTotal").textContent = fmtARS(s.price + fee);
+      openView("worker-profile");
+    }
+
+    function openWorkerProfileFromTask(title, price, workerName) {
+      state.activeTaskTitle = title;
+      state.agreedBasePrice = price;
+      document.getElementById("wpAvatar").src = "https://placehold.co/120x120/0d9488/ffffff?text=" + workerName.split(" ").map(x => x[0]).join("");
+      document.getElementById("wpName").textContent = workerName;
+      document.getElementById("wpTierBadge").innerHTML = `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">Postulante verificado</span>`;
+      document.getElementById("wpSpecialty").textContent = `📋 ${title}`;
+      document.getElementById("wpZone").textContent = "📍 Córdoba";
+      document.getElementById("wpRating").textContent = "⭐ 4.9 (42 changas)";
+      document.getElementById("wpPrice").textContent = fmtARS(price);
+      const fee = price * 0.05;
+      document.getElementById("wpFee").textContent = "+" + fmtARS(fee);
+      document.getElementById("wpTotal").textContent = fmtARS(price + fee);
+      openView("worker-profile");
+    }
+
+    function goBackFromWorkerProfile() { openView(state.prevView || "hire-home"); }
+
+    function renderJobCategories() {
+      document.getElementById("jobCategoryChips").innerHTML = CATEGORIES.map(cat => `
+        <button onclick="state.jobCategory='${cat.id}'; renderJobCategories(); renderOpenJobs();" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition ${state.jobCategory === cat.id ? "bg-slate-900 text-white shadow" : "glass text-slate-700"}">
+          <span>${cat.icon}</span> ${cat.id}
+        </button>
+      `).join("");
+    }
+
+    function renderOpenJobs() {
+      const filtered = state.jobCategory === "Todas" ? state.openJobs : state.openJobs.filter(j => j.category === state.jobCategory);
+      document.getElementById("openJobsList").innerHTML = filtered.map(job => `
+        <article class="glass rounded-3xl p-4 space-y-2.5 fade-in">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100/90 text-emerald-800 text-[11px] font-bold">${job.icon} ${job.category}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/80 text-slate-700 text-[11px] font-semibold">${job.tag}</span>
+            </div>
+            <div class="text-base font-extrabold text-slate-900 whitespace-nowrap">${fmtARS(job.price)}</div>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-[15px] text-slate-900">${job.title}</h3>
+            <p class="text-xs text-slate-600 mt-0.5">📍 ${job.zone}</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] text-slate-600">
+            <span class="px-2 py-0.5 rounded-full bg-slate-900/5 font-bold text-slate-700">🛡️ 5% comisión</span>
+            <span>⭐ Cliente ${job.clientRating}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/80">
+            <button onclick="showToast('¡Te postulaste a ${job.title}!')" class="glass py-2 rounded-2xl text-xs font-bold text-slate-800">Postularse</button>
+            <button onclick="openOfferModal('${job.title.replace(/'/g, "")}', ${job.price})" class="btn-primary py-2 rounded-2xl text-xs font-bold">Contraoferta</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function selectPlan(plan) {
+      state.selectedPlan = plan;
+      const styles = { Diamante: "border-indigo-400 glass-strong", Oro: "border-amber-400 glass-strong", Plata: "border-slate-400 glass-strong" };
+      ["Diamante", "Oro", "Plata"].forEach(p => {
+        document.getElementById("plan-" + p).className = p === plan
+          ? `plan-card rounded-3xl p-4 cursor-pointer border-2 transition space-y-2 ${styles[p]}`
+          : `plan-card glass rounded-3xl p-4 cursor-pointer border-2 border-transparent transition space-y-2`;
+      });
+    }
+
+    function requestWhatsAppQuote(plan) {
+      const specs = state.profile.specialties.length ? state.profile.specialties.join(", ") : "Servicios generales";
+      const msg = `Hola! Quiero solicitar una cotización para el Plan *${plan}* en *Changas*.\nNombre: ${state.profile.name}\nEspecialidad: ${specs}\nZona: ${state.profile.location}`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      showToast(`Abriendo WhatsApp para cotizar Plan ${plan}...`);
+    }
+
+    function renderNewTaskCats() {
+      document.getElementById("newTaskCats").innerHTML = CATEGORIES.filter(c => c.id !== "Todas").map(cat => `
+        <button type="button" onclick="state.newTaskCat='${cat.id}'; renderNewTaskCats();" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition ${state.newTaskCat === cat.id ? "bg-slate-900 text-white shadow" : "glass text-slate-700"}">
+          <span>${cat.icon}</span> ${cat.id}
+        </button>
+      `).join("");
+      const found = CATEGORIES.find(c => c.id === state.newTaskCat);
+      if (found) document.getElementById("suggestedPriceBadge").textContent = `💡 Sugerido: ${fmtARS(found.range[0])} - ${fmtARS(found.range[1])}`;
+    }
+
+    function adjustNewTaskPrice(delta) {
+      state.newTaskPrice = Math.max(5000, state.newTaskPrice + delta);
+      updateNewTaskPriceUI();
+    }
+
+    function updateNewTaskPriceUI() {
+      const fee = state.newTaskPrice * 0.05;
+      document.getElementById("ntPriceDisplay").textContent = fmtARS(state.newTaskPrice);
+      document.getElementById("ntFeeDisplay").textContent = "+" + fmtARS(fee);
+      document.getElementById("ntTotalDisplay").textContent = fmtARS(state.newTaskPrice + fee);
+    }
+
+    function setSchedule(val) {
+      state.newTaskSchedule = val;
+      const u = document.getElementById("schedUrgent");
+      const l = document.getElementById("schedLater");
+      if (val === "Hoy • Urgente") {
+        u.className = "py-2 rounded-full text-xs font-bold bg-white text-slate-900 shadow-sm";
+        l.className = "py-2 rounded-full text-xs font-semibold text-slate-600";
+      } else {
+        l.className = "py-2 rounded-full text-xs font-bold bg-white text-slate-900 shadow-sm";
+        u.className = "py-2 rounded-full text-xs font-semibold text-slate-600";
+      }
+    }
+
+    function handlePhotoPreview(event) {
+      const wrap = document.getElementById("photoPreviewWrap");
+      wrap.innerHTML = "";
+      Array.from(event.target.files).slice(0, 3).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = document.createElement("img");
+          img.src = e.target.result;
+          img.className = "w-20 h-20 rounded-2xl object-cover border-2 border-white shadow-sm";
+          wrap.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function publishNewTask() {
+      const title = document.getElementById("ntTitle").value.trim();
+      if (!title) { showToast("Ingresá un título para publicar tu changa."); return; }
+      const catObj = CATEGORIES.find(c => c.id === state.newTaskCat) || CATEGORIES[1];
+      state.myTasks.unshift({
+        id: Date.now(), category: state.newTaskCat, icon: catObj.icon, title,
+        zone: state.profile.location, price: state.newTaskPrice, status: "Recién publicada", workerName: "Mateo Benítez"
+      });
+      document.getElementById("ntTitle").value = "";
+      document.getElementById("ntDesc").value = "";
+      document.getElementById("photoPreviewWrap").innerHTML = "";
+      openView("hire-home");
+      showToast("¡Tarea publicada con Pago Protegido!");
+    }
+
+    function openOfferModal(title, price) {
+      state.activeTaskTitle = title;
+      document.getElementById("omTaskTitle").textContent = title;
+      document.getElementById("omInput").value = price;
+      document.getElementById("omMessage").value = "";
+      document.getElementById("omWarning").classList.add("hidden");
+      renderOfferBreakdown();
+      document.getElementById("offerModal").classList.remove("hidden");
+    }
+
+    function closeOfferModal() { document.getElementById("offerModal").classList.add("hidden"); }
+
+    function adjustOffer(delta) {
+      const input = document.getElementById("omInput");
+      input.value = Math.max(5000, (parseInt(input.value, 10) || 0) + delta);
+      renderOfferBreakdown();
+    }
+
+    function renderOfferBreakdown() {
+      const amount = Math.max(0, parseInt(document.getElementById("omInput").value, 10) || 0);
+      const fee = amount * 0.05;
+      document.getElementById("omBase").textContent = fmtARS(amount);
+      document.getElementById("omClientFee").textContent = "+" + fmtARS(fee);
+      document.getElementById("omClientTotal").textContent = fmtARS(amount + fee);
+      document.getElementById("omWorkerFee").textContent = "-" + fmtARS(fee);
+      document.getElementById("omWorkerNet").textContent = fmtARS(amount - fee);
+    }
+
+    function checkContactFraud() {
+      const text = document.getElementById("omMessage").value.toLowerCase();
+      const hasPhone = /(\d[\s.-]?){6,}/.test(text);
+      const hasSocial = /(whatsapp|wsp|wp|insta|instagram|ig\b|face|facebook|@|telegram|cel\b|tel\b)/.test(text);
+      document.getElementById("omWarning").classList.toggle("hidden", !(hasPhone || hasSocial));
+    }
+
+    function confirmOffer() {
+      const amount = Math.max(5000, parseInt(document.getElementById("omInput").value, 10) || 0);
+      state.agreedBasePrice = amount;
+      closeOfferModal();
+      showToast(`Contraoferta de ${fmtARS(amount)} enviada (5% ambos).`);
+    }
+
+    function renderAgreement() {
+      document.getElementById("agTaskTitle").textContent = state.activeTaskTitle;
+      document.getElementById("agChecklist").innerHTML = state.agreedExtras.map(item => `
+        <div class="flex items-center justify-between text-xs text-slate-700">
+          <span><span class="text-emerald-600 font-bold">✓</span> ${item.label}</span>
+          ${item.cost > 0 ? `<span class="font-bold text-slate-900">+${fmtARS(item.cost)}</span>` : ""}
+        </div>
+      `).join("");
+      const totalBase = state.agreedBasePrice + state.agreedExtras.reduce((acc, i) => acc + i.cost, 0);
+      const fee = totalBase * 0.05;
+      document.getElementById("agBasePrice").textContent = fmtARS(totalBase);
+      document.getElementById("agClientFee").textContent = "+" + fmtARS(fee);
+      document.getElementById("agClientTotal").textContent = fmtARS(totalBase + fee);
+      document.getElementById("agWorkerFee").textContent = "-" + fmtARS(fee);
+      document.getElementById("agWorkerNet").textContent = fmtARS(totalBase - fee);
+    }
+
+    function addAgreedExtra() {
+      const name = document.getElementById("agExtraName").value.trim();
+      const cost = Math.max(0, parseInt(document.getElementById("agExtraCost").value, 10) || 0);
+      if (!name) { showToast("Escribí el adicional acordado."); return; }
+      state.agreedExtras.push({ label: name, cost });
+      document.getElementById("agExtraName").value = "";
+      document.getElementById("agExtraCost").value = "";
+      renderAgreement();
+    }
+
+    function renderProgress() {
+      document.getElementById("progTaskTitle").textContent = state.activeTaskTitle;
+      const totalBase = state.agreedBasePrice + state.agreedExtras.reduce((acc, i) => acc + i.cost, 0);
+      document.getElementById("progPrice").textContent = fmtARS(totalBase);
+    }
+
+    function setStep(stepIdx) {
+      document.querySelectorAll(".step-btn").forEach(btn => {
+        const idx = parseInt(btn.dataset.step, 10);
+        const dot = btn.querySelector(".step-dot");
+        if (idx < stepIdx) {
+          dot.className = "step-dot w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-teal-600 text-white";
+          dot.textContent = "✓";
+        } else if (idx === stepIdx) {
+          dot.className = "step-dot w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-sky-500 text-white ring-4 ring-sky-200";
+          dot.textContent = idx + 1;
+        } else {
+          dot.className = "step-dot w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold bg-white/80 text-slate-500 border border-white";
+          dot.textContent = idx + 1;
+        }
+      });
+    }
+
+    function checkPinInput() {
+      const btn = document.getElementById("finishAndRateBtn");
+      if (document.getElementById("pinInput").value.trim() === "4829") {
+        btn.disabled = false;
+        btn.className = "px-4 py-2 rounded-xl text-xs font-bold btn-primary cursor-pointer";
+        setStep(3);
+      } else {
+        btn.disabled = true;
+        btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-300 text-slate-500 cursor-not-allowed";
+      }
+    }
+
+    function renderRatingView() {
+      const labels = ["", "Necesita mejorar (1/5)", "Regular (2/5)", "Bien (3/5)", "¡Muy bueno! (4/5)", "¡Excelente! (5/5)"];
+      document.getElementById("starPicker").innerHTML = [1, 2, 3, 4, 5].map(n => `
+        <button onclick="state.ratingStars=${n}; renderRatingView();" class="transition active:scale-90 ${n <= state.ratingStars ? "text-amber-400" : "text-slate-300"}">★</button>
+      `).join("");
+      document.getElementById("starLabel").textContent = labels[state.ratingStars];
+      const praises = ["Puntualidad", "Prolijidad", "Buen trato", "Trajo herramientas", "Comunicación"];
+      document.getElementById("praiseChips").innerHTML = praises.map(p => {
+        const active = state.selectedPraises.includes(p);
+        return `<button onclick="togglePraise('${p}')" class="px-3 py-1.5 rounded-full text-xs font-bold ${active ? "bg-teal-100 border border-teal-300 text-teal-900" : "glass text-slate-600"}">${active ? "✓ " : ""}${p}</button>`;
+      }).join("");
+    }
+
+    function togglePraise(label) {
+      state.selectedPraises = state.selectedPraises.includes(label)
+        ? state.selectedPraises.filter(x => x !== label)
+        : [...state.selectedPraises, label];
+      renderRatingView();
+    }
+
+    function publishReply() {
+      const txt = document.getElementById("replyInput").value.trim();
+      if (!txt) { showToast("Escribí tu respuesta pública."); return; }
+      const div = document.createElement("div");
+      div.className = "rounded-2xl bg-sky-50/90 border border-sky-100 p-2.5 text-xs text-slate-700";
+      div.innerHTML = `<strong>${state.profile.name}:</strong> ${txt}`;
+      document.getElementById("publishedReplies").appendChild(div);
+      document.getElementById("replyInput").value = "";
+      document.getElementById("replyBox").classList.add("hidden");
+      showToast("Respuesta publicada.");
+    }
+
+    function renderProfile() {
+      const p = state.profile;
+      document.getElementById("pfAvatar").src = p.avatar;
+      document.getElementById("pfName").textContent = p.name;
+      document.getElementById("pfLocation").textContent = "📍 " + p.location;
+      document.getElementById("pfBio").textContent = p.bio;
+      document.getElementById("pfTools").textContent = p.tools;
+      document.getElementById("pfPhone").textContent = p.phone;
+      document.getElementById("pfEmail").textContent = p.email;
+      document.getElementById("pfAvailability").textContent = p.availability;
+
+      const modePill = document.getElementById("pfModePill");
+      modePill.textContent = state.mode === "contratar" ? "Modo Contratar" : "Modo Trabajar";
+      modePill.className = state.mode === "contratar" ? "px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800" : "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+
+      const prov = p.authProvider || "Email";
+      const icon = prov === "Google" ? "🔵" : prov === "Facebook" ? "🔷" : prov.includes("Celular") ? "📱" : "✉️";
+      document.getElementById("pfProviderBadge").textContent = `${icon} ${prov}`;
+
+      document.getElementById("pfSpecialties").innerHTML = (p.specialties.length ? p.specialties : ["General"]).map(s => `
+        <span class="glass-pill px-2.5 py-1 rounded-full text-xs font-semibold text-slate-700">${s}</span>
+      `).join("");
+    }
+
+    function openEditProfile() {
+      const p = state.profile;
+      state.tempSpecialties = [...p.specialties];
+      state.tempAvatar = p.avatar;
+      document.getElementById("epAvatarPreview").src = p.avatar;
+      document.getElementById("epName").value = p.name;
+      document.getElementById("epLocation").value = p.location;
+      document.getElementById("epPhone").value = p.phone;
+      document.getElementById("epEmail").value = p.email;
+      document.getElementById("epBio").value = p.bio;
+      document.getElementById("epTools").value = p.tools;
+      document.getElementById("epAvailability").value = p.availability;
+      renderEditSpecialtyChips();
+      openView("edit-profile");
+    }
+
+    function renderEditSpecialtyChips() {
+      document.getElementById("epSpecialtyChips").innerHTML = CATEGORIES.filter(c => c.id !== "Todas").map(cat => {
+        const active = state.tempSpecialties.includes(cat.id);
+        return `
+          <button type="button" onclick="toggleEditSpecialty('${cat.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition ${active ? "bg-slate-900 text-white" : "glass text-slate-700"}">
+            <span>${cat.icon}</span> ${cat.id}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function toggleEditSpecialty(catId) {
+      state.tempSpecialties = state.tempSpecialties.includes(catId)
+        ? state.tempSpecialties.filter(x => x !== catId)
+        : [...state.tempSpecialties, catId];
+      renderEditSpecialtyChips();
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.tempAvatar = e.target.result;
+        document.getElementById("epAvatarPreview").src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfile() {
+      const name = document.getElementById("epName").value.trim();
+      const location = document.getElementById("epLocation").value.trim();
+      const email = document.getElementById("epEmail").value.trim();
+      if (!name || !location || !email) { showToast("Completá nombre, ciudad y correo."); return; }
+      state.profile = {
+        ...state.profile,
+        name, location, email,
+        phone: document.getElementById("epPhone").value.trim(),
+        bio: document.getElementById("epBio").value.trim(),
+        tools: document.getElementById("epTools").value.trim(),
+        availability: document.getElementById("epAvailability").value.trim(),
+        specialties: [...state.tempSpecialties],
+        avatar: state.tempAvatar || state.profile.avatar
+      };
+      try { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(state.profile)); } catch (e) {}
+      updateHeaderAndTabs();
+      openView("profile");
+      showToast("¡Perfil actualizado y guardado!");
+    }
+
+    // Registrar Service Worker para PWA instalable / PWABuilder APK
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
